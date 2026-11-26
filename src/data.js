@@ -132,6 +132,24 @@ export const designProjects = [
 // Dev projects link to GitHub (`href`) and, when deployed, a live `demo`.
 export const devProjects = [
     {
+        title: 'KeluAI',
+        tag: 'AI MATH TUTOR',
+        description: 'A personal Combined Maths tutor for A/L students that finds weak topics, gives practice questions with hints, and uses AI to mark your working step by step, in Tamil or English. React + TypeScript frontend, FastAPI + MySQL backend, with an Agentic RAG pipeline that retrieves from past papers through Qdrant vector search.',
+        tools: ['React', 'TypeScript', 'FastAPI', 'MySQL', 'Agentic RAG', 'Qdrant'],
+        images: ['/Assets/kelu-ai.png'],
+        href: 'https://github.com/kirupakaransumugan-lab/KeluAI_V1.git',
+        demo: 'https://15-134-75-214.sslip.io',
+    },
+    {
+        title: 'Astro Walk 3D',
+        tag: '3D WEB GAME',
+        description: 'A responsive, game-like 3D scene where an astronaut and his dog Kepler walk through a moonlit meadow past grazing deer, birds and a burning crashed spacecraft. You can switch camera views, turn the lantern on and off, sit at the cliff edge to watch the moon, and adjust the moonlight, clouds and rain live.',
+        tools: ['Three.js', 'React', 'Vite', 'JavaScript'],
+        images: ['/Assets/astroman-3d.png'],
+        href: 'https://github.com/kirupakaransumugan-lab/Astroman3d.git',
+        demo: 'https://astroman3d.vercel.app',
+    },
+    {
         title: 'NallaBid',
         tag: 'TEAM PROJECT',
         description: 'A smart procurement platform that connects Buyers and Suppliers in one transparent network. Suppliers manage a product catalogue with CSV import, while a React frontend talks to a FastAPI + MySQL backend secured with JWT authentication and Argon2 password hashing.',
@@ -139,16 +157,6 @@ export const devProjects = [
         images: ['/Assets/nallabid.jpg'],
         href: 'https://github.com/kirupakaransumugan-lab/NallaBid_team_lethimcook.git',
         demo: 'https://nallabid.vercel.app/',
-    },
-    {
-        title: 'Lucky Companion',
-        tag: 'DESKTOP APP',
-        description: 'A tiny animated charm that hangs on your Windows desktop. Pick a charm on the website, press "Put it on my desktop", and a custom luckycompanion:// link launches a transparent, always-on-top Electron app where the charm sways and can be flicked.',
-        tools: ['Electron', 'React', 'Vite'],
-        images: ['/Assets/lucky-companion.jpg'],
-        href: 'https://github.com/kirupakaransumugan-lab/LuckyCompanion_V1.git',
-        demo: 'https://lucky-companion-v1.vercel.app/',
-        builtWith: { name: 'Claude', logo: '/Assets/claude-logo.png' },
     },
     {
         title: 'Namma Kitchen',
@@ -175,9 +183,24 @@ export const devProjects = [
         images: ['/Assets/Screenshot 2026-06-30 104506.png'],
         href: 'https://github.com/kirupakaransumugan-lab/BuildX_portfolio.git',
     },
+];
+
+// Assist tools: small utilities I built. Same shape as devProjects (needs `href`, optional `demo`).
+// The folder stays hidden while this list is empty.
+export const assistTools = [
+    {
+        title: 'Lucky Companion',
+        tag: 'DESKTOP APP',
+        description: 'A tiny animated charm that hangs on your Windows desktop. Pick a charm on the website, press "Put it on my desktop", and a custom luckycompanion:// link launches a transparent, always-on-top Electron app where the charm sways and can be flicked.',
+        tools: ['Electron', 'React', 'Vite'],
+        images: ['/Assets/lucky-companion.jpg'],
+        href: 'https://github.com/kirupakaransumugan-lab/LuckyCompanion_V1.git',
+        demo: 'https://lucky-companion-v1.vercel.app/',
+        builtWith: { name: 'Claude', logo: '/Assets/claude-logo.png' },
+    },
     {
         title: 'Hand MOUSE',
-        tag: 'DEVELOPMENT',
+        tag: 'COMPUTER VISION',
         description: 'Responsive Hand Gesture Mouse Controller is a Python-based computer vision project that lets users control the mouse cursor using hand gestures captured through a webcam. The system uses OpenCV for camera input, MediaPipe for hand tracking, and PyAutoGUI for mouse control. The index finger moves the cursor, while a thumb-index pinch performs a click. This project demonstrates real-time hand tracking, gesture recognition, and human-computer interaction.',
         tools: ['Python', 'Open CV', 'Media Pipe', 'PyAutoGUI'],
         images: ['/Assets/hand-mouse.jpg'],
@@ -189,7 +212,7 @@ export const devProjects = [
 export const skillStats = [
     { value: '10+', label: 'Technologies', icon: 'fa-solid fa-code', color: '#3b8bff' },
     { value: '5+', label: 'Core Skills', icon: 'fa-solid fa-layer-group', color: '#22c55e' },
-    { value: String(designProjects.length + devProjects.length), label: 'Projects Shipped', icon: 'fa-solid fa-rocket', color: '#ec4899' },
+    { value: String(designProjects.length + devProjects.length + assistTools.length), label: 'Projects Shipped', icon: 'fa-solid fa-rocket', color: '#ec4899' },
 ];
 
 export const contactInfo = [

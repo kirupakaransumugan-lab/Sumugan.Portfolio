@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { designProjects, devProjects } from '../data.js';
+import { designProjects, devProjects, assistTools } from '../data.js';
 import ProjectFolder from './ProjectFolder.jsx';
 
-// Each group is packed in its own folder until clicked.
+// Each group is packed in its own folder until clicked. Empty groups are skipped.
 const GROUPS = [
     { id: 'design', title: 'GRAPHIC DESIGN', projects: designProjects },
     { id: 'dev', title: 'DEVELOPMENT', projects: devProjects },
-];
+    { id: 'assist', title: 'ASSIST TOOLS', projects: assistTools },
+].filter(g => g.projects.length > 0);
 
 function ProjectBody({ project, icon, children }) {
     return (
@@ -75,7 +76,7 @@ function ProjectCard({ project, index, onOpenDesign }) {
 
 export default function Projects({ onOpenDesign }) {
     // Per folder: 'closed' → 'opening' (folder animation plays) → 'open' (cards dealt out)
-    const [stages, setStages] = useState({ design: 'closed', dev: 'closed' });
+    const [stages, setStages] = useState(() => Object.fromEntries(GROUPS.map(g => [g.id, 'closed'])));
     const setStage = (id, stage) => setStages(prev => ({ ...prev, [id]: stage }));
 
     const closedGroups = GROUPS.filter(g => stages[g.id] !== 'open');
