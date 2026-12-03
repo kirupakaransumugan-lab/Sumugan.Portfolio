@@ -10,17 +10,22 @@ export const navLinks = ['home', 'about', 'skills', 'projects', 'contact'];
 
 export const heroStats = [
     { value: '10+', label: 'PROJECTS DONE', icon: 'fa-regular fa-folder' },
-    { value: '3', label: 'LIVE APPS', icon: 'fa-solid fa-globe' },
+    { value: '5+', label: 'LIVE APPS', icon: 'fa-solid fa-globe' },
     { value: '5+', label: 'HAPPY CLIENTS', icon: 'fa-solid fa-user-group' },
 ];
 
-export const tickerItems = ['GRAPHIC DESIGN', 'UI - UX DESIGN', 'WEB DEVELOPMENT', 'CREATIVE DIRECTION'];
+export const tickerItems = [
+    { label: 'GRAPHIC DESIGN', icon: 'fa-solid fa-pen-nib' },
+    { label: 'UI - UX DESIGN', icon: 'fa-solid fa-object-group' },
+    { label: 'WEB DEVELOPMENT', icon: 'fa-solid fa-code' },
+    { label: 'CREATIVE DIRECTION', icon: 'fa-solid fa-wand-magic-sparkles' },
+];
 
 export const aboutInfo = [
-    { label: 'NAME', value: 'Kirupakaran Sumugan' },
-    { label: 'LOCATION', value: 'Jaffna, Sri Lanka.' },
-    { label: 'AVAILABILITY', value: 'Freelance / Full-time' },
-    { label: 'EXPERIENCE', value: '6+ Months' },
+    { label: 'NAME', value: 'Kirupakaran Sumugan', icon: 'fa-solid fa-user' },
+    { label: 'LOCATION', value: 'Jaffna, Sri Lanka.', icon: 'fa-solid fa-location-dot' },
+    { label: 'AVAILABILITY', value: 'Freelance / Full-time', icon: 'fa-solid fa-briefcase' },
+    { label: 'EXPERIENCE', value: '6+ Months', icon: 'fa-solid fa-chart-line' },
 ];
 
 // Skills section — grouped tool cards (the stat chips are at the bottom of this file).
@@ -37,6 +42,9 @@ export const skillGroups = [
             { name: 'Bootstrap', icon: 'fa-brands fa-bootstrap', color: '#8b5cf6' },
             { name: 'JavaScript', icon: 'fa-brands fa-js', color: '#f7df1e' },
             { name: 'React', icon: 'fa-brands fa-react', color: '#61dafb' },
+            { name: 'TypeScript', mark: 'TS', color: '#fff', bg: '#3178c6' },
+            { name: 'Next.js', mark: 'N', color: '#fff', bg: '#000', round: true },
+            { name: 'Three.js', icon: 'fa-solid fa-cube', color: '#fff' },
         ],
     },
     {
@@ -49,6 +57,7 @@ export const skillGroups = [
             { name: 'FastAPI', icon: 'fa-solid fa-bolt', color: '#14b8a6' },
             { name: 'MySQL', icon: 'fa-solid fa-database', color: '#5ea1d8' },
             { name: 'MongoDB', icon: 'fa-solid fa-leaf', color: '#47a248' },
+            { name: 'Qdrant', icon: 'fa-solid fa-circle-nodes', color: '#dc244c' },
         ],
     },
     {
@@ -73,6 +82,7 @@ export const skillGroups = [
             { name: 'GitHub', icon: 'fa-brands fa-github', color: '#fff' },
             { name: 'VS Code', icon: 'fa-solid fa-code', color: '#3b8bff' },
             { name: 'Postman', icon: 'fa-solid fa-paper-plane', color: '#ff6c37' },
+            { name: 'DBeaver', icon: 'fa-solid fa-table', color: '#d7a86e' },
             { name: 'Trello', icon: 'fa-brands fa-trello', color: '#3b82f6' },
         ],
     },
@@ -83,7 +93,7 @@ export const skillGroups = [
         color: '#8b5cf6',
         tools: [
             { name: 'ChatGPT', icon: 'fa-solid fa-brain', color: '#10a37f' },
-            { name: 'Claude', icon: 'fa-solid fa-asterisk', color: '#d97757' },
+            { name: 'Claude Code', icon: 'fa-solid fa-asterisk', color: '#d97757' },
             { name: 'Gemini', mark: '✦', color: '#7b9cff' },
             { name: 'Perplexity', icon: 'fa-solid fa-compass', color: '#20b8cd' },
             { name: 'Cursor', icon: 'fa-solid fa-terminal', color: '#fff' },
@@ -100,6 +110,7 @@ export const skillGroups = [
             { name: 'Notion', mark: 'N', color: '#111', bg: '#fff' },
             { name: 'Docker', icon: 'fa-brands fa-docker', color: '#2496ed' },
             { name: 'Vercel', mark: '▲', color: '#fff' },
+            { name: 'AWS', icon: 'fa-brands fa-aws', color: '#ff9900' },
         ],
     },
 ];
@@ -132,10 +143,20 @@ export const designProjects = [
 // Dev projects link to GitHub (`href`) and, when deployed, a live `demo`.
 export const devProjects = [
     {
+        title: 'Nokki',
+        tag: 'DEVELOPER HUB',
+        description: 'A real-time developer hub that unites your GitHub repositories (commits, pull requests, CI), deployments, uptime monitoring and tasks in one dashboard. Real-time sync and uptime checks send alerts via Discord, Telegram and email, so you always know the health of what you build.',
+        tools: ['Next.js', 'FastAPI', 'MySQL', 'GitHub Integration', 'AWS'],
+        images: ['/Assets/nokki.png'],
+        // TODO: replace with the Nokki GitHub repo URL
+        href: 'https://github.com/kirupakaransumugan-lab',
+        demo: 'https://54-253-200-168.sslip.io',
+    },
+    {
         title: 'KeluAI',
         tag: 'AI MATH TUTOR',
         description: 'A personal Combined Maths tutor for A/L students that finds weak topics, gives practice questions with hints, and uses AI to mark your working step by step, in Tamil or English. React + TypeScript frontend, FastAPI + MySQL backend, with an Agentic RAG pipeline that retrieves from past papers through Qdrant vector search.',
-        tools: ['React', 'TypeScript', 'FastAPI', 'MySQL', 'Agentic RAG', 'Qdrant'],
+        tools: ['React', 'TypeScript', 'FastAPI', 'MySQL', 'Agentic RAG', 'Qdrant', 'Docker', 'AWS'],
         images: ['/Assets/kelu-ai.png'],
         href: 'https://github.com/kirupakaransumugan-lab/KeluAI_V1.git',
         demo: 'https://15-134-75-214.sslip.io',
@@ -153,7 +174,7 @@ export const devProjects = [
         title: 'NallaBid',
         tag: 'TEAM PROJECT',
         description: 'A smart procurement platform that connects Buyers and Suppliers in one transparent network. Suppliers manage a product catalogue with CSV import, while a React frontend talks to a FastAPI + MySQL backend secured with JWT authentication and Argon2 password hashing.',
-        tools: ['React', 'FastAPI', 'MySQL', 'Bootstrap'],
+        tools: ['React', 'FastAPI', 'MySQL', 'Bootstrap', 'JWT', 'Argon2'],
         images: ['/Assets/nallabid.jpg'],
         href: 'https://github.com/kirupakaransumugan-lab/NallaBid_team_lethimcook.git',
         demo: 'https://nallabid.vercel.app/',
@@ -162,7 +183,7 @@ export const devProjects = [
         title: 'Namma Kitchen',
         tag: 'FULL-STACK',
         description: 'A single-restaurant food ordering platform with separate Admin, Restaurant Owner and Customer roles. React + Vite frontend, FastAPI backend with a MySQL database, secured with JWT login, Argon2 password hashing and role-based access.',
-        tools: ['React', 'FastAPI', 'MySQL', 'JWT'],
+        tools: ['React', 'Vite', 'FastAPI', 'MySQL', 'JWT', 'Argon2'],
         images: ['/Assets/namma-kitchen.jpg'],
         href: 'https://github.com/kirupakaransumugan-lab/nammakitchen_foodordering.git',
         demo: 'https://nammakitchen-foodordering.vercel.app/',
