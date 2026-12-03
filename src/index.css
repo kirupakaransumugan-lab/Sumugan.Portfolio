@@ -1371,19 +1371,77 @@ body.modal-open {
 
 /* ================= PROJECT FOLDER (glass folder that opens) ================= */
 
+/* --- Bookshelf: folders stand as spines, one is always slid out --- */
+.bookshelf{
+    --face-w:min(460px, calc(100vw - 150px));
+    --shelf-h:400px;
+    --ease-out:cubic-bezier(.22,1,.36,1);   /* soft landing */
+    --ease-io:cubic-bezier(.65,0,.35,1);    /* calm both ends */
+    position:relative;
+    margin:0 auto 44px;
+    max-width:900px;
+    padding:0 18px 22px;
+    border-radius:26px;
+    /* back wall of the shelf: soft top light + faint vertical grain */
+    background:
+        radial-gradient(60% 70% at 50% 0%,rgba(255,255,255,.09),transparent 70%),
+        repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 46px),
+        linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:inset 0 30px 60px rgba(0,0,0,.35);
+}
+
 .folder-stage{
     display:flex;
-    justify-content:center;
-    flex-wrap:wrap;
-    gap:48px;
-    padding:30px 0 10px;
-    margin-bottom:28px;
+    align-items:flex-end;
+    justify-content:safe center;
+    gap:12px;
+    /* room above for the lifted folder, since overflow-x also clips y */
+    padding:56px 8px 14px;
+    position:relative;
+    z-index:1;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
 }
+
+.folder-stage::-webkit-scrollbar{ display:none; }
+
+/* Glass plank the folders rest on, with a bright front edge */
+.shelf-plank{
+    position:relative;
+    height:18px;
+    margin:-14px -6px 0;
+    border-radius:6px;
+    background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.08) 45%,rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 20px 34px rgba(0,0,0,.65), inset 0 1px rgba(255,255,255,.6);
+}
+
+.shelf-dots{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:18px;
+}
+
+.shelf-dot{
+    width:8px;
+    height:8px;
+    padding:0;
+    border:0;
+    border-radius:8px;
+    background:rgba(255,255,255,.28);
+    transition:width .5s var(--ease-out), background-color .3s ease;
+}
+
+.shelf-dot:hover{ background:rgba(255,255,255,.6); }
+.shelf-dot.is-active{ width:28px; background:#fff; }
 
 .folder{
     position:relative;
-    width:min(460px,100%);
-    aspect-ratio:1.2;
+    flex:0 0 84px;
+    height:var(--shelf-h);
     padding:0;
     border:0;
     background:none;
@@ -1391,7 +1449,20 @@ body.modal-open {
     cursor:pointer;
     perspective:1400px;
     text-align:left;
-    animation:folderIn .5s ease both;
+    scroll-snap-align:center;
+    /* fill "backwards" so the lift transform isn't overridden afterwards */
+    animation:folderIn .6s var(--ease-out) backwards;
+    animation-delay:calc(var(--n, 0) * .09s);
+    transition:
+        flex-basis .75s var(--ease-io),
+        transform .6s var(--ease-out);
+}
+
+/* Slid out: widen (neighbours glide aside) and rise off the plank */
+.folder.is-active,
+.folder.is-opening{
+    flex-basis:var(--face-w);
+    transform:translateY(-26px);
 }
 
 .folder:disabled{ cursor:default; }
@@ -1401,6 +1472,150 @@ body.modal-open {
     outline-offset:8px;
     border-radius:20px;
 }
+
+/* Spine — the narrow side you see while the folder is shelved */
+.folder-spine{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    padding:16px 0 18px;
+    border-radius:12px 12px 6px 6px;
+    background:
+        /* accent bands top & bottom, like a binder */
+        linear-gradient(180deg,var(--accent) 0 6px,transparent 6px calc(100% - 6px),var(--accent) calc(100% - 6px)),
+        /* rounded edges shading */
+        linear-gradient(90deg,rgba(0,0,0,.3),transparent 20%,transparent 80%,rgba(0,0,0,.3)),
+        linear-gradient(170deg,rgba(255,255,255,.22),rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.3);
+    box-shadow:inset 0 1px rgba(255,255,255,.4), 0 10px 25px rgba(0,0,0,.5);
+    transform-origin:left center;
+    will-change:transform, opacity;
+    backface-visibility:hidden;
+    /* coming back: wait until the slot has nearly shrunk */
+    transition:
+        transform .55s var(--ease-out) .25s,
+        opacity .4s ease .25s;
+}
+
+/* Finger hole near the top */
+.spine-ring{
+    flex:none;
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    background:rgba(0,0,0,.55);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.8), 0 1px rgba(255,255,255,.25);
+}
+
+/* White label plate holding the title */
+.spine-label{
+    flex:1;
+    min-height:0;
+    width:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:6px;
+    background:rgba(255,255,255,.92);
+    box-shadow:0 2px 8px rgba(0,0,0,.35);
+    overflow:hidden;
+}
+
+.spine-title{
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    font-family:'Exo 2',sans-serif;
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:3px;
+    white-space:nowrap;
+    color:var(--ink);
+}
+
+.spine-count{
+    flex:none;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:2px solid var(--accent);
+    color:#fff;
+    font-size:12px;
+    font-weight:800;
+}
+
+/* Shelved spine nudges up when you point at it */
+.folder:not(.is-active):not(.is-opening):hover .folder-spine{
+    transform:translateY(-8px);
+    transition:transform .35s var(--ease-out), opacity .3s ease;
+}
+
+/* Face — fixed width so its % layout never squashes while the slot grows */
+.folder-face{
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:var(--face-w);
+    aspect-ratio:1.2;
+    max-height:100%;
+    opacity:0;
+    pointer-events:none;
+    transform-origin:left center;
+    transform:rotateY(70deg) translateX(-10px) scale(.94);
+    will-change:transform, opacity;
+    backface-visibility:hidden;
+    /* going back on the shelf: turn away quickly before the slot shrinks */
+    transition:
+        transform .35s var(--ease-io),
+        opacity .25s ease;
+}
+
+.folder.is-active .folder-spine,
+.folder.is-opening .folder-spine{
+    opacity:0;
+    transform:rotateY(-90deg);
+    transition:
+        transform .4s var(--ease-io),
+        opacity .25s ease;
+}
+
+.folder.is-active .folder-face,
+.folder.is-opening .folder-face{
+    opacity:1;
+    transform:none;
+    /* coming out: turn in while the slot finishes making room */
+    transition:
+        transform .7s var(--ease-out) .15s,
+        opacity .45s ease .15s;
+}
+
+/* The active folder's tab and flap pick up its accent colour */
+.folder-face .folder-back::before{ transition:background-color .5s ease .3s; }
+.folder.is-active .folder-back::before{ background:var(--accent); opacity:.85; }
+.folder.is-active .folder-count{ box-shadow:0 0 0 3px var(--accent); }
+
+/* Glow pooled on the plank under the slid-out folder */
+.folder-glow{
+    position:absolute;
+    left:8%;
+    right:8%;
+    bottom:-34px;
+    height:26px;
+    border-radius:50%;
+    background:radial-gradient(closest-side,var(--accent),transparent);
+    opacity:0;
+    filter:blur(6px);
+    transition:opacity .6s ease;
+    pointer-events:none;
+}
+
+.folder.is-active .folder-glow{ opacity:.55; transition-delay:.2s; }
+
 
 /* Back panel + tab */
 .folder-back{
@@ -1509,13 +1724,15 @@ body.modal-open {
 
 .folder-hint i{ font-size:11px; margin-left:4px; }
 
-/* Hover: flap tips forward a little, papers rise */
-.folder:not(.is-opening):hover .folder-front{
+/* Pulled out: flap tips forward a little, papers rise (after the turn lands) */
+.folder.is-active:not(.is-opening) .folder-front{
     transform:rotateX(-14deg);
+    transition-delay:.45s;
 }
 
-.folder:not(.is-opening):hover .folder-paper{
+.folder.is-active:not(.is-opening) .folder-paper{
     transform:translate(var(--x),calc(var(--y) - 10%)) rotate(var(--r));
+    transition-delay:calc(.45s + var(--i) * .05s);
 }
 
 /* Opening: flap drops, papers fly up, whole folder fades away */
@@ -1529,7 +1746,7 @@ body.modal-open {
 }
 
 .folder.is-opening{
-    animation:folderOut .45s ease .55s forwards;
+    animation:folderOut .7s cubic-bezier(.65,0,.35,1) .5s forwards;
 }
 
 @keyframes folderIn{
@@ -1545,7 +1762,13 @@ body.modal-open {
 }
 
 @keyframes folderOut{
-    to{ opacity:0; transform:scale(.85) translateY(30px); }
+    40%{ opacity:.6; }
+    to{
+        opacity:0;
+        transform:translateY(-70px) scale(.88);
+        flex-basis:0;
+        margin-inline:-6px;   /* swallow the shelf gap too */
+    }
 }
 
 /* Cards dealt out of the folder, one after another.
@@ -1562,7 +1785,28 @@ body.modal-open {
     }
 }
 
-.folder-group{ margin-bottom:48px; }
+.folder-group{
+    margin-bottom:48px;
+    animation:groupIn .6s cubic-bezier(.22,1,.36,1) backwards;
+}
+
+.folder-group.is-closing{
+    animation:groupOut .45s cubic-bezier(.65,0,.35,1) forwards;
+    pointer-events:none;
+}
+
+.folder-group-title,
+.folder-close{
+    animation:groupIn .6s cubic-bezier(.22,1,.36,1) .15s backwards;
+}
+
+@keyframes groupIn{
+    from{ opacity:0; transform:translateY(24px); }
+}
+
+@keyframes groupOut{
+    to{ opacity:0; transform:translateY(30px) scale(.97); }
+}
 
 .folder-group-title{
     font-size:15px;
@@ -1596,7 +1840,8 @@ body.modal-open {
 }
 
 @media(prefers-reduced-motion:reduce){
-    .folder, .folder *, .folder-cards .project-card{
+    .folder, .folder *, .folder-cards .project-card,
+    .folder-group, .folder-group-title, .folder-close{
         animation-duration:.01ms !important;
         animation-delay:0s !important;
         transition-duration:.01ms !important;
@@ -1605,6 +1850,11 @@ body.modal-open {
 
 @media(max-width:576px){
     .folder-title{ font-size:26px; }
+    .bookshelf{ --shelf-h:320px; --face-w:calc(100vw - 150px); padding:0 10px 18px; }
+    .folder{ flex-basis:60px; }
+    .spine-label{ width:36px; }
+    .spine-title{ font-size:15px; letter-spacing:2px; }
+    .spine-count{ width:28px; height:28px; font-size:11px; }
 }
 
 /* ================= BLUE HIGHLIGHTS ================= */
@@ -2182,7 +2432,8 @@ body.modal-open {
 :root{ --nav-offset:140px; }
 
 section[id],
-.folder-group{
+.folder-group,
+.bookshelf{
     scroll-margin-top:var(--nav-offset);
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { designProjects, devProjects, assistTools } from '../data.js';
 import ProjectFolder from './ProjectFolder.jsx';
 
@@ -6,7 +6,7 @@ import ProjectFolder from './ProjectFolder.jsx';
 const GROUPS = [
     { id: 'design', title: 'GRAPHIC DESIGN', projects: designProjects },
     { id: 'dev', title: 'DEVELOPMENT', projects: devProjects },
-    { id: 'assist', title: 'ASSIST TOOLS', projects: assistTools },
+    { id: 'assist', title: 'PLUGINS', projects: assistTools },
 ].filter(g => g.projects.length > 0);
 
 function ProjectBody({ project, icon, children }) {
@@ -75,12 +75,75 @@ function ProjectCard({ project, index, onOpenDesign }) {
 }
 
 export default function Projects({ onOpenDesign }) {
-    // Per folder: 'closed' → 'opening' (folder animation plays) → 'open' (cards dealt out)
+    // Per folder: 'closed' → 'opening' (folder leaves the shelf) → 'open' (cards dealt out)
+    //            → 'closing' (cards fade away) → back to 'closed' on the shelf
     const [stages, setStages] = useState(() => Object.fromEntries(GROUPS.map(g => [g.id, 'closed'])));
     const setStage = (id, stage) => setStages(prev => ({ ...prev, [id]: stage }));
+    const onShelf = id => stages[id] === 'closed' || stages[id] === 'opening';
+    // Which closed folder is pulled off the shelf. There is always one: if the
+    // chosen folder gets opened, the first folder still on the shelf takes over.
+    const [activeId, setActiveId] = useState(GROUPS[0]?.id);
+    const closedGroups = GROUPS.filter(g => onShelf(g.id));
+    const shownId = closedGroups.some(g => g.id === activeId) ? activeId : closedGroups[0]?.id;
 
-    const closedGroups = GROUPS.filter(g => stages[g.id] !== 'open');
-    const openGroups = GROUPS.filter(g => stages[g.id] === 'open');
+    // Hover intent: sweeping the mouse across spines shouldn't make every
+    // folder flick out — only the one the pointer rests on for a moment.
+    const hoverTimer = useRef(null);
+    const activateNow = id => {
+        clearTimeout(hoverTimer.current);
+        setActiveId(id);
+    };
+    const activateSoon = id => {
+        clearTimeout(hoverTimer.current);
+        hoverTimer.current = setTimeout(() => setActiveId(id), 140);
+    };
+    useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+    // ← / → walk along the shelf like a carousel
+    const handleShelfKey = e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const i = closedGroups.findIndex(g => g.id === shownId);
+        const next = closedGroups[(i + (e.key === 'ArrowRight' ? 1 : -1) + closedGroups.length) % closedGroups.length];
+        activateNow(next.id);
+        e.currentTarget.querySelectorAll('.folder')[closedGroups.indexOf(next)]?.focus();
+    };
+
+    const openGroups = GROUPS.filter(g => !onShelf(g.id));
+
+    // While a folder plays its exit, slide its neighbour out at the same time
+    // so the shelf swaps smoothly instead of jumping when the folder unmounts.
+    const handOff = id => {
+        const i = closedGroups.findIndex(g => g.id === id);
+        const next = closedGroups[i + 1] ?? closedGroups[i - 1];
+        if (next) activateNow(next.id);
+    };
+
+    // After React has rendered the new layout, glide to what just changed:
+    // the opened folder's cards, or the shelf when a folder is put back.
+    const shelfRef = useRef(null);
+    const groupRefs = useRef({});
+    const pendingScroll = useRef(null);
+    useEffect(() => {
+        const target = pendingScroll.current;
+        if (!target) return;
+        pendingScroll.current = null;
+        const el = target === 'shelf' ? shelfRef.current : groupRefs.current[target];
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // next frame so the cards' entrance has started and the layout is final
+        requestAnimationFrame(() => el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+    }, [stages]);
+
+    const finishOpen = id => {
+        pendingScroll.current = id;
+        setStage(id, 'open');
+    };
+
+    const finishClose = id => {
+        pendingScroll.current = 'shelf';
+        setStage(id, 'closed');
+        activateNow(id); // the returned folder comes back slid out
+    };
 
     return (
         <section className="projects" id="projects">
@@ -99,25 +162,59 @@ export default function Projects({ onOpenDesign }) {
                     </a>
                 </div>
 
-                {/* Closed folders sit side by side */}
+                {/* Closed folders stand on a bookshelf; the active one is pulled out */}
                 {closedGroups.length > 0 && (
-                    <div className="folder-stage">
-                        {closedGroups.map(group => (
-                            <ProjectFolder
-                                key={group.id}
-                                title={group.title}
-                                projects={group.projects}
-                                opening={stages[group.id] === 'opening'}
-                                onOpen={() => setStage(group.id, 'opening')}
-                                onOpened={() => setStage(group.id, 'open')}
-                            />
-                        ))}
+                    <div className="bookshelf" ref={shelfRef}>
+                        <div
+                            className="folder-stage"
+                            onMouseLeave={() => clearTimeout(hoverTimer.current)}
+                            onKeyDown={handleShelfKey}
+                        >
+                            {closedGroups.map(group => (
+                                <ProjectFolder
+                                    key={group.id}
+                                    index={GROUPS.indexOf(group)}
+                                    title={group.title}
+                                    projects={group.projects}
+                                    active={shownId === group.id}
+                                    opening={stages[group.id] === 'opening'}
+                                    onHover={() => activateSoon(group.id)}
+                                    onActivate={() => activateNow(group.id)}
+                                    onOpen={() => setStage(group.id, 'opening')}
+                                    onLeaving={() => handOff(group.id)}
+                                    onOpened={() => finishOpen(group.id)}
+                                />
+                            ))}
+                        </div>
+                        <div className="shelf-plank" aria-hidden="true"></div>
+
+                        {/* Carousel dots */}
+                        {closedGroups.length > 1 && (
+                            <div className="shelf-dots">
+                                {closedGroups.map(group => (
+                                    <button
+                                        key={group.id}
+                                        type="button"
+                                        className={`shelf-dot${shownId === group.id ? ' is-active' : ''}`}
+                                        onClick={() => activateNow(group.id)}
+                                        aria-label={`Show ${group.title}`}
+                                    ></button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 )}
 
                 {/* Opened folders deal their cards out below */}
                 {openGroups.map(group => (
-                    <div className="folder-group" key={group.id}>
+                    <div
+                        key={group.id}
+                        ref={el => { groupRefs.current[group.id] = el; }}
+                        className={`folder-group${stages[group.id] === 'closing' ? ' is-closing' : ''}`}
+                        onAnimationEnd={e => {
+                            if (e.target === e.currentTarget && e.animationName === 'groupOut') finishClose(group.id);
+                        }}
+                    >
                         <h3 className="folder-group-title">
                             <i className="fa-solid fa-folder-open"></i> {group.title}
                         </h3>
@@ -128,7 +225,12 @@ export default function Projects({ onOpenDesign }) {
                             ))}
                         </div>
 
-                        <button type="button" className="folder-close" onClick={() => setStage(group.id, 'closed')}>
+                        <button
+                            type="button"
+                            className="folder-close"
+                            onClick={() => setStage(group.id, 'closing')}
+                            disabled={stages[group.id] === 'closing'}
+                        >
                             <i className="fa-solid fa-folder-closed"></i> Close folder
                         </button>
                     </div>
